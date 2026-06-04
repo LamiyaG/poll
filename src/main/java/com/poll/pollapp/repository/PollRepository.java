@@ -4,6 +4,6 @@ import com.poll.pollapp.model.Poll;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-@Repository 
+@Repository
 public interface PollRepository extends JpaRepository<Poll, Long> {
 }
