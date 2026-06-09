@@ -10,6 +10,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/app/polls")
+@CrossOrigin(origins = "http://localhost:4200/")
 public class PollController {
     private final PollService pollService;
 
