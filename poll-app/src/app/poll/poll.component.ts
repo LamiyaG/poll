@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { PollService } from '../poll.service';
 import { Poll } from '../poll.models';
 import { CommonModule } from '@angular/common';
@@ -22,7 +22,7 @@ export class PollComponent implements OnInit {
 
   polls: Poll[] = [];
 
-  constructor(private pollService: PollService){}
+  constructor(private pollService: PollService, private cdr: ChangeDetectorRef){}
 
   ngOnInit(): void {
     this.loadPolls();
@@ -32,10 +32,18 @@ export class PollComponent implements OnInit {
     this.pollService.getPolls().subscribe({
       next: (data) => {
         this.polls = data;
+        this.cdr.detectChanges();
       },
       error: (error) => {
         console.error("Error fetching polls: ", error);
-      }
+      },
+    });
+  }
+
+  addOption(){
+    this.newPoll.options.push({
+      optionText: '',
+      voteCount: 0
     });
   }
 
@@ -43,9 +51,38 @@ export class PollComponent implements OnInit {
     this.pollService.createPoll(this.newPoll).subscribe({
       next:(createdPoll) => {
         this.polls.push(createdPoll);
+        this.resetPoll();
+        this.cdr.detectChanges();
       },
       error:(error) => {
-        console.error("Error adding polls: ", error);
+        console.error("Error creating polls: ", error);
+      }
+    });
+  }
+
+  resetPoll(){
+    this.newPoll = {
+      question:'',
+      options: [
+        {optionText: '', voteCount: 0},
+        {optionText: '', voteCount: 0}
+      ]
+    };
+  }
+
+  vote(pollId: number, optionIndex: number){
+    this.pollService.vote(pollId, optionIndex).subscribe({
+      next:() => {
+        const poll = this.polls.find(p => p.id==pollId);
+        if(poll){
+          poll.options[optionIndex].voteCount = poll.options[optionIndex].voteCount + 1;
+          poll.options = [...poll.options];
+          this.polls = [...this.polls];
+          this.loadPolls();
+        }
+      },
+      error:(error) => {
+        console.error("Error voting on a poll: ", error);
       }
     });
   }
